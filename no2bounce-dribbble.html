@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>no2bounce — Reliable Email Validation Tool</title>
+  <meta name="description"
+    content="Verify emails in bulk with no2bounce to improve deliverability and reduce bounce rates." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon"
+    href="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/670e7695429c71c439fdbb37_favicon.png"
+    type="image/png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500;1,9..40,700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --bg: #F4FBFF;
+      --white: #fff;
+      --blue: #147BF1;
+      --blue-dark: #051A3A;
+      --blue-light: #D8F4FF;
+      --cyan: #52D1FF;
+      --gold: #FFD800;
+      --gold-dark: #FFBB01;
+      --dark: #051A3A;
+      --gray: #546E7A;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* ===== NAV ===== */
+    .nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 24px 64px;
+      background: transparent;
+    }
+
+    .nav-logo img {
+      height: 28px;
+      filter: brightness(0) invert(1);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .85);
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-cta {
+      background: var(--cyan);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 15px;
+      transition: .3s;
+      border: 2px solid transparent;
+    }
+
+    .nav-cta:hover {
+      background: transparent;
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      width: 100%;
+      padding: 160px 64px 150px;
+      text-align: center;
+      background-color: var(--blue);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 100px 100px;
+      background-position: center top;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 30%, var(--blue) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero>* {
+      position: relative;
+      z-index: 2;
+    }
+
+
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, .12);
+      backdrop-filter: blur(12px);
+      padding: 14px 32px;
+      border-radius: var(--radius-pill);
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .85);
+      border: 1px solid rgba(255, 255, 255, .2);
+      margin-bottom: 20px;
+      letter-spacing: .3px;
+    }
+
+    .hero-badge span {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 6vw, 64px);
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 24px;
+      font-weight: 800;
+      max-width: 1000px;
+      letter-spacing: -.02em;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(25px, 3vw, 24px);
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .hero-desc {
+      font-size: clamp(26px, 2.5vw, 28px);
+      color: rgba(255, 255, 255, .9);
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+
+    /* Verify box */
+    .verify-box {
+      display: flex;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto 20px;
+      background: var(--white);
+      border-radius: var(--radius-pill);
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      box-shadow: 0 16px 32px rgba(5, 26, 58, .15);
+      z-index: 10;
+    }
+
+    .verify-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0 24px;
+      font-size: 16px;
+      font-family: var(--font-family);
+      background: transparent;
+      color: var(--dark);
+      height: 52px;
+    }
+
+    .verify-box input::placeholder {
+      color: #90A4AE;
+    }
+
+    .verify-box button {
+      padding: 0 32px;
+      height: 52px;
+      border: none;
+      background: var(--gold);
+      color: var(--dark);
+      font-weight: 700;
+      font-size: 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: .3s;
+      font-family: var(--font-family);
+      white-space: nowrap;
+    }
+
+    .verify-box button:hover {
+      background: var(--gold-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(255, 216, 0, .3);
+    }
+
+    .verify-error {
+      margin: 10px auto 0;
+      max-width: 600px;
+      font-size: 15px;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, .2);
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      display: none;
+    }
+
+    /* Trust logos */
+    .trust-row {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+      margin-top: 24px;
+      /* background: rgba(255, 255, 255, 0.2); */
+      /* backdrop-filter: blur(12px); */
+      /* -webkit-backdrop-filter: blur(12px); */
+      /* border: 1px solid rgba(255, 255, 255, 0.3); */
+      /* padding: 0px 0px; */
+      border-radius: 90px;
+      /* box-shadow: 0 24px 48px rgba(0, 0, 0, 0.1); */
+    }
+
+    .trust-row img {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* ===== COMPANIES ===== */
+    .companies {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 1400px;
+      margin: -100px auto 80px;
+      padding: 48px 64px;
+      background: rgba(255, 255, 255, 1);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 32px;
+      box-shadow: 0 32px 64px rgba(10, 37, 64, .08), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+      text-align: center;
+    }
+
+    .companies p {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+      opacity: 0.8;
+    }
+
+    .logo-track-wrap {
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    }
+
+    .logo-track {
+      display: flex;
+      gap: 80px;
+      animation: slide 40s linear infinite;
+      width: max-content;
+      align-items: center;
+    }
+
+    .logo-track img {
+      height: 52px;
+      width: auto;
+      opacity: .4;
+      filter: grayscale(100%);
+      transition: .4s;
+    }
+
+    .logo-track img:hover {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.05);
+    }
+
+    @keyframes slide {
+      0% {
+        transform: translateX(0)
+      }
+
+      100% {
+        transform: translateX(-50%)
+      }
+    }
+
+    /* ===== SECTION TITLES ===== */
+    .sec-head {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 56px;
+    }
+
+    .sec-head h2 {
+      font-weight: 800;
+      font-size: clamp(32px, 4.5vw, 44px);
+      margin-bottom: 16px;
+      color: var(--dark);
+      letter-spacing: -.02em;
+    }
+
+    .sec-head h2 .hl {
+      color: var(--cyan);
+      /* font-style: italic; */
+    }
+
+    .sec-head p {
+      font-size: 18px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ===== BENTO GRID (Why Choose Us) ===== */
+    .bento {
+      width: 100%;
+      padding: 80px 48px;
+      position: relative;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .bento-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: .35s cubic-bezier(.4, 0, .2, 1);
+      cursor: default;
+      border: 1px solid rgba(10, 109, 194, .06);
+    }
+
+    .bento-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 56px rgba(10, 37, 64, .1);
+    }
+
+    .bento-card.accent-blue {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .bento-card.accent-blue .bc-desc {
+      color: rgba(255, 255, 255, .85);
+    }
+
+    .bento-card.accent-gold {
+      background: var(--gold);
+      border: none;
+    }
+
+    .bento-card.accent-gold .bc-desc {
+      color: rgba(10, 37, 64, .7);
+    }
+
+    .bento-card .bc-img {
+      width: 100%;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .bento-card .bc-img img {
+      max-height: 250px;
+      width: auto;
+    }
+
+    .bento-card .bc-title {
+      font-weight: 700;
+      font-size: 22px;
+      margin-bottom: 8px;
+      letter-spacing: -.01em;
+    }
+
+    .bento-card .bc-desc {
+      font-size: 16px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ===== FEATURES GRID ===== */
+    .features {
+      width: 100%;
+      padding: 80px 48px;
+      position: relative;
+      background: var(--white);
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .feat-card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 44px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      transition: .35s cubic-bezier(.4, 0, .2, 1);
+      border: 1px solid rgba(10, 109, 194, .06);
+    }
+
+    .feat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(10, 37, 64, .08);
+      background: var(--white);
+    }
+
+    .feat-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feat-icon.blue {
+      background: var(--blue-light);
+    }
+
+    .feat-icon.gold {
+      background: #FEF3C7;
+    }
+
+    .feat-icon svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .feat-text h3 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .feat-text p {
+      font-size: 16px;
+      color: var(--gray);
+      line-height: 1.7;
+    }
+
+    /* ===== USE CASES ===== */
+    .usecases {
+      width: 100%;
+      padding: 80px 48px;
+    }
+
+    .uc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .uc-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      text-align: center;
+      transition: .35s cubic-bezier(.4, 0, .2, 1);
+      border: 1px solid rgba(10, 109, 194, .06);
+    }
+
+    .uc-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(10, 37, 64, .08);
+    }
+
+    .uc-card img {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+    }
+
+    .uc-card h4 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .uc-card p {
+      font-size: 15px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ===== CTA BANNER ===== */
+    .cta-banner {
+      width: 100%;
+      padding: 40px 48px 80px;
+    }
+
+    .cta-inner {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+      border-radius: 28px;
+      padding: 72px 64px;
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-inner::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, .1);
+      border-radius: 50%;
+      top: -150px;
+      right: -100px;
+    }
+
+    .cta-inner::after {
+      content: '';
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      background: rgba(255, 216, 0, .15);
+      border-radius: 50%;
+      bottom: -100px;
+      left: -60px;
+    }
+
+    .cta-text {
+      flex: 1;
+      z-index: 1;
+    }
+
+    .cta-text h2 {
+      font-size: clamp(28px, 3.5vw, 36px);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 16px;
+      letter-spacing: -.02em;
+    }
+
+    .cta-text p {
+      color: rgba(255, 255, 255, .8);
+      font-size: 18px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold);
+      color: var(--dark);
+      padding: 18px 40px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 17px;
+      transition: .3s;
+    }
+
+    .cta-btn:hover {
+      background: var(--gold-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, .3);
+    }
+
+    .cta-checks {
+      display: flex;
+      gap: 28px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .cta-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, .9);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .cta-check svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--gold);
+    }
+
+    .cta-img {
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .cta-img img {
+      width: 320px;
+      height: auto;
+      border-radius: var(--radius);
+    }
+
+    /* ===== FOOTER BAR ===== */
+    .footer-stats {
+      width: 100%;
+      padding: 48px;
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: wrap;
+      background: var(--white);
+    }
+
+    .footer-stat {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .footer-stat img {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+      padding: 48px;
+      text-align: center;
+      color: rgba(255, 255, 255, .6);
+    }
+
+    footer .f-logo {
+      margin: 0 auto 20px;
+    }
+
+    footer .f-logo img {
+      height: 32px;
+      margin: 0 auto;
+    }
+
+    footer .f-links {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 20px;
+    }
+
+    footer .f-links a {
+      color: rgba(255, 255, 255, .6);
+      font-size: 15px;
+      transition: .2s;
+    }
+
+    footer .f-links a:hover {
+      color: #fff;
+    }
+
+    footer .f-copy {
+      font-size: 14px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:1024px) {
+
+      .nav,
+      .hero,
+      .companies,
+      .bento,
+      .features,
+      .usecases,
+      .cta-banner,
+      .footer-stats {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+    }
+
+    @media(max-width:900px) {
+
+      .bento-grid,
+      .uc-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .feat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-inner {
+        flex-direction: column;
+        text-align: center;
+        padding: 48px 32px;
+      }
+
+      .cta-img img {
+        width: 240px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: clamp(40px, 7vw, 56px) !important;
+        line-height: 1.15;
+      }
+
+      .hero-subtitle {
+        font-size: 22px !important;
+        margin-bottom: 20px;
+      }
+
+      .hero-desc {
+        font-size: 18px !important;
+        margin-bottom: 32px !important;
+        padding: 0 16px;
+      }
+
+      .hero br.hide-mobile {
+        display: none;
+      }
+
+      .verify-box {
+        max-width: 500px;
+      }
+    }
+
+    @media(max-width:600px) {
+
+      .bento-grid,
+      .uc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .verify-box {
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 12px 24px rgba(5, 26, 58, 0.12);
+      }
+
+      .verify-box input {
+        border-radius: 12px;
+        background: #F4FBFF;
+        height: 52px;
+        text-align: center;
+        font-size: 16px;
+        padding: 0 16px;
+      }
+
+      .verify-box button {
+        width: 100%;
+        border-radius: 12px;
+        height: 52px;
+        font-size: 18px;
+        box-shadow: 0 4px 12px rgba(255, 216, 0, 0.2);
+      }
+
+      .trust-row {
+        flex-wrap: wrap;
+        gap: 16px 24px;
+        margin-top: 20px;
+      }
+
+      .trust-row img {
+        height: 38px;
+      }
+
+      .hero {
+        padding: 130px 20px 60px;
+        min-height: auto;
+      }
+
+      .hero h1 {
+        font-size: clamp(34px, 10vw, 42px) !important;
+        margin-bottom: 16px;
+        letter-spacing: -0.03em;
+      }
+
+      .hero-subtitle {
+        font-size: 17px !important;
+        line-height: 1.4;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .hero-subtitle svg {
+        width: 32px;
+        height: auto;
+        transform: rotate(0deg) !important;
+      }
+
+      .hero-desc {
+        font-size: 16px !important;
+        line-height: 1.6;
+        margin-bottom: 28px !important;
+        color: rgba(255, 255, 255, 0.95);
+      }
+
+      .footer-stats {
+        gap: 28px;
+        padding: 32px 20px;
+      }
+
+      .cta-checks {
+        justify-content: center;
+      }
+
+      .nav {
+        padding: 16px 20px;
+      }
+
+      .companies {
+        margin: -40px auto 60px;
+        padding: 36px 24px;
+        border-radius: 20px;
+      }
+
+      .companies p {
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .anim {
+      opacity: 0;
+      animation: fadeUp .7s ease forwards;
+    }
+
+    .anim-d1 {
+      animation-delay: .1s
+    }
+
+    .anim-d2 {
+      animation-delay: .2s
+    }
+
+    .anim-d3 {
+      animation-delay: .3s
+    }
+
+    .anim-d4 {
+      animation-delay: .4s
+    }
+
+    .anim-d5 {
+      animation-delay: .5s
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="/" class="nav-logo">
+      <img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/687f8ab672ecf10086c81946_n2b%20full%20logo%2032h.svg"
+        alt="no2bounce">
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="anim anim-d1" style="font-size: 80px;font-weight: 800;">We Instantly Verify<br
+        class="hide-mobile">Catch-all and Risky Emails
+    </h1>
+    <div class="hero-subtitle anim anim-d2">
+      Validate smarter, send safer, and improve your inbox success rate
+      <svg width="40" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+        style="transform: rotate(15deg);">
+        <path d="M2 12L22 2L15 22L11 15L2 12Z" fill="#fff" />
+      </svg>
+    </div>
+    <p class="hero-desc anim anim-d2">Boost deliverability and cut bounces with fast, reliable catch all email
+      verification — ensuring your messages land where they belong.</p>
+
+    <div class="verify-box anim anim-d3">
+      <input type="email" id="emailInput" placeholder="Enter an email to verify">
+      <button type="button" onclick="handleVerify()">Verify for free</button>
+    </div>
+    <div id="emailError" class="verify-error"
+      style="color:white; font-weight:600; margin-top:-40px; margin-bottom: 20px;"></div>
+
+    <div class="trust-row anim anim-d4">
+      <img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/69bd34fe434237185d747868_review_g2_trustpiot.png"
+        alt="Trustpilot">
+      <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/697b59e8cae4f8b98e4365b5_logos-03.png"
+        alt="ISO">
+      <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/697b59ef55175b5cd314e52c_logos-04.png"
+        alt="SOC2">
+    </div>
+  </section>
+
+  <!-- COMPANIES SLIDER -->
+  <section class="companies">
+    <p>Trusted By Companies Around The World</p>
+    <div class="logo-track-wrap">
+      <div class="logo-track">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dfffebc9d36937f84d11_usfeds.png"
+          alt="usfeds">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dfff1539ba9905cfb4a8_datafeed.png"
+          alt="datafeed">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffea7365cecb09e5df7_listmint.png"
+          alt="listmint">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe4bf7c018b20bde7d_claire.png"
+          alt="claire">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe535252694de6aa39_masleads.png"
+          alt="masleads">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe9a11b21f964611fd_serfiti.png"
+          alt="serfiti">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe1d381b33c8eedcc5_rampd.png"
+          alt="rampd">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe61e765ec03316f7a_tacto.png"
+          alt="tacto">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffefa03888ce2eb331b_levitate.png"
+          alt="levitate">
+        <img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe0cc181c0e96ba206_simplelandsell.png"
+          alt="simplelandsell">
+        <img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffede370c3aaeaee4ff_britannia-car.png"
+          alt="britannia-car">
+        <!-- duplicate for loop -->
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dfffebc9d36937f84d11_usfeds.png"
+          alt="usfeds">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dfff1539ba9905cfb4a8_datafeed.png"
+          alt="datafeed">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffea7365cecb09e5df7_listmint.png"
+          alt="listmint">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe4bf7c018b20bde7d_claire.png"
+          alt="claire">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe535252694de6aa39_masleads.png"
+          alt="masleads">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe9a11b21f964611fd_serfiti.png"
+          alt="serfiti">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe1d381b33c8eedcc5_rampd.png"
+          alt="rampd">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe61e765ec03316f7a_tacto.png"
+          alt="tacto">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffefa03888ce2eb331b_levitate.png"
+          alt="levitate">
+        <img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffe0cc181c0e96ba206_simplelandsell.png"
+          alt="simplelandsell">
+        <img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6710dffede370c3aaeaee4ff_britannia-car.png"
+          alt="britannia-car">
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US BENTO -->
+  <section class="bento">
+    <div class="sec-head">
+      <h2>Why <span class="hl">choose</span> no2bounce?</h2>
+      <p>Powerful tools to validate and protect your email campaigns with precision.</p>
+    </div>
+    <div class="bento-grid">
+
+      <div class="bento-card accent-blue anim anim-d1">
+        <div class="bc-img"><img style="max-height: 700px;height: 350px;"
+            src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6798bbc3e5a54c9674fefa7c_global%20coverage.svg"
+            alt="Global Coverage"></div>
+        <div class="bc-title">Global Coverage</div>
+        <div class="bc-desc">Validate email addresses from all major domains worldwide.</div>
+      </div>
+      <div class="bento-card accent anim anim-d1" style="border: 1px solid #147BF1;">
+        <div class="bc-img"><img
+            src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6798bbc3adfc63002775f605_instant%20results.svg"
+            alt="Bounce Analysis"></div>
+        <div class="bc-title">Bounce Analysis</div>
+        <div class="bc-desc">Validate emails in real-time with our high-speed processing system.</div>
+      </div>
+      <div class="bento-card accent-blue anim anim-d1">
+        <div class="bc-img"><img src="image 3.jpeg" alt="Comprehensive Checks"></div>
+        <div class="bc-title">Comprehensive Checks</div>
+        <div class="bc-desc">Identify catch-all, risky, and invalid emails with precision.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="sec-head">
+      <h2>Our <span class="hl">interactive</span> features</h2>
+      <p>Powerful Email Verification Features to Boost Campaign Performance</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card anim">
+        <div class="feat-icon blue"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M40.2 46.4H7.8C4.4 46.4 1.7 43.7 1.7 40.3V7.8C1.7 4.4 4.4 1.7 7.8 1.7H40.2C43.6 1.7 46.3 4.4 46.3 7.8V40.2C46.4 43.6 43.6 46.4 40.2 46.4Z"
+              fill="#147BF1" />
+            <path d="M34.7 13.3V27.8H31.4V31.3H27.7V34.8H19.8V31.3H16.6V27.8H13.3V13.3H34.7Z" fill="#fff" />
+          </svg></div>
+        <div class="feat-text">
+          <h3>Bulk Email Verification</h3>
+          <p>Clean millions of addresses in minutes with our high-speed bulk email verifier.</p>
+        </div>
+      </div>
+      <div class="feat-card anim anim-d1">
+        <div class="feat-icon gold"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M25.8 4.1C24.6 4 23.3 4 22.2 4.1C11.8 5 4 13.6 4 24C4 34.4 11.8 43 22.2 43.9H22.4C22.9 44 23.5 44 24 44C24.6 44 25.2 44 25.8 43.9C36.2 43 44 34.4 44 24C44 13.6 36.2 5 25.8 4.1Z"
+              fill="#FFD800" />
+            <circle cx="24" cy="24" r="8" fill="#051A3A" />
+          </svg></div>
+        <div class="feat-text">
+          <h3>Catch-All Domain Detection</h3>
+          <p>Identify risky "accept all" domains before they hurt deliverability.</p>
+        </div>
+      </div>
+      <div class="feat-card anim anim-d2">
+        <div class="feat-icon blue"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M35.5 14V33C35.5 33.4 35.4 33.8 35.1 34C35 34.2 31.7 37.5 24 37.5C20.1 37.7 16.2 36.5 13 34.1C12.8 34 12.7 33.8 12.6 33.6C12.5 33.4 12.5 33.2 12.5 33V14C12.5 6.8 35.5 6.8 35.5 14Z"
+              fill="#147BF1" />
+            <ellipse cx="24" cy="14" rx="11.5" ry="5.5" fill="#D8F4FF" />
+          </svg></div>
+        <div class="feat-text">
+          <h3>Real-Time Verification API</h3>
+          <p>Block invalid signups at the point of entry and keep your CRM spotless.</p>
+        </div>
+      </div>
+      <div class="feat-card anim anim-d3">
+        <div class="feat-icon gold"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="20" fill="#FFD800" />
+            <path d="M24 14L27 21H34L28.5 25.5L30.5 33L24 28.5L17.5 33L19.5 25.5L14 21H21L24 14Z" fill="#051A3A" />
+          </svg></div>
+        <div class="feat-text">
+          <h3>AI Email Scoring</h3>
+          <p>Predict engagement likelihood and focus on your highest-value leads.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USE CASES -->
+  <section class="usecases">
+    <div class="sec-head">
+      <h2>Who can <span class="hl">benefit</span> from no2bounce?</h2>
+      <p>Email Verification Software for every business type</p>
+    </div>
+    <div class="uc-grid">
+      <div class="uc-card anim"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6852984549d8a69a09e8d5e5_12146711-1.svg"
+          alt="Marketing Agencies">
+        <h4>Marketing Agencies</h4>
+        <p>Protect sender reputation & deliver results to clients.</p>
+      </div>
+      <div class="uc-card anim anim-d1"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/68529845ceeaff99bd08e74a_12146700-1.svg"
+          alt="SaaS Companies">
+        <h4>SaaS Companies</h4>
+        <p>Improve engagement with onboarding emails.</p>
+      </div>
+      <div class="uc-card anim anim-d2"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/68529845866e4c65fabd6c76_icon.svg"
+          alt="Recruiters">
+        <h4>Recruiters</h4>
+        <p>Connect with verified candidate email addresses.</p>
+      </div>
+      <div class="uc-card anim anim-d3"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/68529845311fcc7af6b9f3ff_1992972-1.svg"
+          alt="B2B Companies">
+        <h4>B2B Companies</h4>
+        <p>Increase conversions by reaching active shoppers.</p>
+      </div>
+      <div class="uc-card anim anim-d4"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/6852975429e51e449c216cda_email%20reputation.avif"
+          alt="EVP">
+        <h4>Email Verification Provider</h4>
+        <p>Validate your email and start converting today.</p>
+      </div>
+      <div class="uc-card anim anim-d5"><img
+          src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/68547694e021b7d078fb2849_11916923-1.svg"
+          alt="Ecommerce">
+        <h4>Ecommerce Companies</h4>
+        <p>Verify your email and start turning traffic into real sales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner">
+    <div class="cta-inner">
+      <div class="cta-text">
+        <h2 style="font-size: 38px; font-weight: 800; letter-spacing:-0.02em; margin-bottom:16px;">Ready to Reduce Email
+          Bounce Rates for Good?</h2>
+        <p>Experience the fastest, most accurate email verification platform on the market. Your first 100 verifications
+          are on us — no credit card required.</p>
+        <a href="#" class="cta-btn" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Get My Free
+          Credits →</a>
+        <div class="cta-checks">
+          <div class="cta-check"><svg viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="10" />
+              <path d="M6 10l3 3 5-5" stroke="#1A1A2E" stroke-width="2" fill="none" />
+            </svg>No Setup Fees</div>
+          <div class="cta-check"><svg viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="10" />
+              <path d="M6 10l3 3 5-5" stroke="#1A1A2E" stroke-width="2" fill="none" />
+            </svg>No credit card required</div>
+          <div class="cta-check"><svg viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="10" />
+              <path d="M6 10l3 3 5-5" stroke="#1A1A2E" stroke-width="2" fill="none" />
+            </svg>Cancel Anytime</div>
+        </div>
+      </div>
+      <div class="cta-img">
+        <img src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/685479315446c78c79ff02f0_banner-img.png"
+          alt="Email Verification">
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER STATS -->
+  <div class="footer-stats">
+    <div class="footer-stat"><img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/66ec156a55a597bde3735ece_Vectors-Wrapper.svg"
+        alt="">Trustworthy</div>
+    <div class="footer-stat"><img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/66ec156bb9e66af1f1690717_Vectors-Wrapper.svg"
+        alt="">Accurate</div>
+    <div class="footer-stat"><img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/66ec156b5021cd32b5af7ee9_Vectors-Wrapper.svg"
+        alt="">500M+ Validations</div>
+    <div class="footer-stat"><img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/66ec156c0ba7e7f4af460895_Vectors-Wrapper.svg"
+        alt="">Handy UI</div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="f-logo"><img
+        src="https://cdn.prod.website-files.com/66eae2cbd6e32c79aa790593/687f8ab672ecf10086c81946_n2b%20full%20logo%2032h.svg"
+        alt="no2bounce"></div>
+    <div class="f-links">
+      <a href="/terms">Terms</a>
+      <a href="/privacy-policy">Privacy</a>
+      <a href="/cookies-policy">Cookies</a>
+    </div>
+    <div class="f-copy">© 2026 no2bounce. All Rights Reserved</div>
+  </footer>
+
+  <script>
+    // Email verify handler
+    function showError(msg) { const e = document.getElementById('emailError'); e.textContent = msg; e.style.display = 'block'; }
+    function handleVerify() {
+      const email = document.getElementById('emailInput').value.trim();
+      const err = document.getElementById('emailError');
+      err.style.display = 'none';
+      if (!email) { showError('Please enter your email'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Enter a valid email address'); return; }
+      const blocked = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'aol.com', 'icloud.com', 'protonmail.com', 'zoho.com'];
+      if (blocked.includes(email.split('@')[1].toLowerCase())) { showError('Use your business email (no personal emails)'); return; }
+      const p = new URLSearchParams(); p.append('email', email);
+      ['utm_source', 'utm_medium', 'utm_campaign'].forEach(k => { const v = localStorage.getItem(k); if (v) p.append(k, v); });
+      window.location.href = 'https://app.no2bounce.com/login?' + p.toString();
+    }
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) { e.target.style.animationPlayState = 'running'; observer.unobserve(e.target); } }); }, { threshold: 0.15 });
+    document.querySelectorAll('.anim').forEach(el => { el.style.animationPlayState = 'paused'; observer.observe(el); });
+
+    // UTM capture
+    (function () { const p = new URLSearchParams(window.location.search);['utm_source', 'utm_medium', 'utm_campaign'].forEach(k => { const v = p.get(k); if (v) localStorage.setItem(k, v); }); })();
+  </script>
+</body>
+
+</html>
